@@ -5,7 +5,7 @@ local M = {}
 local KEYCODES = keycodes.US_ANSI
 local KEY_LABELS = { space = "SPC" }
 
-local style, root, current, helper, modal, trigger, mouseTap
+local style, root, current, helper, modal, _trigger, mouseTap
 
 local keycode = keycodes.resolve
 
@@ -150,7 +150,7 @@ function M.start(cfg)
         end)
     end
 
-    trigger = hs.hotkey.bind({}, triggerCode, function()
+    _trigger = hs.hotkey.bind({}, triggerCode, function()
         if current then M.close() else M.open() end
     end)
 

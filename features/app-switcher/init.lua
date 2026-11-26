@@ -241,7 +241,7 @@ local tapMoves = {
     window = { app = { move = moveWindow, delta = -1 }, window = { move = moveWindow, delta = 1 } },
 }
 
-local function entry(kind, apps)
+local function initialSelection(kind, apps)
     if kind == "window" then
         local column = columnFor(apps[1])
         if column then return "window", 1, column end
@@ -257,7 +257,7 @@ local function step(kind)
     if lateTap() then return end
     local apps = regularApps()
     if #apps == 0 then return end
-    local mode, index, column = entry(kind, apps)
+    local mode, index, column = initialSelection(kind, apps)
     if armed then return open(apps, index, column, mode) end
     if mode ~= kind then return end
     focus(apps[index], column and column.windows[column.index])

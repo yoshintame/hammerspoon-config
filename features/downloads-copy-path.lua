@@ -54,11 +54,12 @@ end
 local function onChange(paths)
     for _, path in ipairs(paths) do
         local clean = path:gsub("/$", "")
-        if not isTopLevel(clean) then
-        elseif not hs.fs.attributes(clean) then
-            known[clean] = nil
-        elseif not isPartial(basename(clean)) and not known[clean] then
-            pending[#pending + 1] = clean
+        if isTopLevel(clean) then
+            if not hs.fs.attributes(clean) then
+                known[clean] = nil
+            elseif not isPartial(basename(clean)) and not known[clean] then
+                pending[#pending + 1] = clean
+            end
         end
     end
     if #pending == 0 then return end
