@@ -1,4 +1,3 @@
 generated/
-user/leader.lua
-user/direct.lua
+user/
 engine/keycodes.lua

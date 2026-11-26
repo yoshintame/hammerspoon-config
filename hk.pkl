@@ -2,15 +2,15 @@ amends "package://github.com/yoshintame/hk-config/releases/download/v0.6.0/hk-co
 
 import "package://github.com/yoshintame/hk-config/releases/download/v0.6.0/hk-config@0.6.0#/builtins.pkl"
 
-local declarative = List("user/leader.lua", "user/direct.lua", "engine/keycodes.lua")
-
 steps {
   ["luac"] {
     types = List("lua")
     check = "luac -p {{ files }}"
   }
   ["stylua"] = (builtins.stylua) {
-    exclude = List("generated/**") + declarative
+    check = "stylua --check --respect-ignores {{ files }}"
+    check_diff = "hk util format-diff {{ files }} -- stylua --respect-ignores --stdin-filepath {} -"
+    fix = "stylua --respect-ignores {{ files }}"
   }
   ["selene"] = builtins.selene
   ["test"] {
