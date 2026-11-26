@@ -1,0 +1,22 @@
+---
+name: busted
+globals:
+  describe:
+    args:
+      - type: string
+      - type: function
+  it:
+    args:
+      - type: string
+      - type: function
+  assert.are.equal:
+    args:
+      - type: any
+      - type: any
+      - required: false
+        type: string
+  assert.is_nil:
+    args:
+      - type: any
+      - required: false
+        type: string

@@ -1,0 +1,21 @@
+amends "package://github.com/yoshintame/hk-config/releases/download/v0.6.0/hk-config@0.6.0#/presets/base.pkl"
+
+import "package://github.com/yoshintame/hk-config/releases/download/v0.6.0/hk-config@0.6.0#/builtins.pkl"
+
+local declarative = List("user/leader.lua", "user/direct.lua", "engine/keycodes.lua")
+
+steps {
+  ["luac"] {
+    types = List("lua")
+    check = "luac -p {{ files }}"
+  }
+  ["stylua"] = (builtins.stylua) {
+    exclude = List("generated/**") + declarative
+  }
+  ["selene"] = builtins.selene
+  ["test"] {
+    glob = List("**")
+    dir = "Spoons/SmsOtp.spoon"
+    check = "busted"
+  }
+}

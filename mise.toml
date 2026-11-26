@@ -1,0 +1,15 @@
+[tools]
+betterleaks = "1.9.0"
+hk = "2.6.0"
+jactionlint = "2.1.0"
+"aqua:Kampfkarren/selene" = "0.32.0"
+stylua = "2.6.0"
+
+[tools.lua]
+version = "5.4.9"
+postinstall = '''
+set -e
+luarocks="$MISE_TOOL_INSTALL_PATH/luarocks/bin/luarocks"
+"$luarocks" install busted 2.2.0-1
+"$luarocks" install dkjson 2.11-1
+'''

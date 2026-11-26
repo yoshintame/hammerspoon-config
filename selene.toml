@@ -1,0 +1,11 @@
+std = "hammerspoon+busted"
+exclude = ["features/coffee-lid.lua", "generated/**"]
+
+[lints]
+bad_string_escape = "allow"
+mixed_table = "allow"
+
+[config]
+multiple_statements = { one_line_if = "allow" }
+unscoped_variables = { ignore_pattern = "^_|^ipc$|^configWatcher$" }
+unused_variable = { ignore_pattern = "^_|^configWatcher$" }

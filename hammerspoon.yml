@@ -1,0 +1,145 @@
+---
+base: lua51
+name: hammerspoon
+globals:
+  hs:
+    any: true
+  spoon:
+    any: true
+  utf8:
+    any: true
+  string.pack:
+    args:
+      - type: string
+      - type: "..."
+  string.unpack:
+    args:
+      - type: string
+      - type: string
+      - required: false
+        type: number
+  table.unpack:
+    args:
+      - type: table
+      - required: false
+        type: number
+      - required: false
+        type: number
+  table.move:
+    args:
+      - type: table
+      - type: number
+      - type: number
+      - type: number
+      - required: false
+        type: table
+  table.pack:
+    args:
+      - type: "..."
+  math.type:
+    args:
+      - type: any
+  math.tointeger:
+    args:
+      - type: any
+  math.ult:
+    args:
+      - type: number
+      - type: number
+  math.maxinteger:
+    property: read-only
+  math.mininteger:
+    property: read-only
+  math.log:
+    args:
+      - type: number
+      - required: false
+        type: number
+  load:
+    args:
+      - type: any
+      - required: false
+        type: string
+      - required: false
+        type: string
+      - required: false
+        type: table
+  string.rep:
+    args:
+      - type: string
+      - type: number
+      - required: false
+        type: string
+  os.exit:
+    args:
+      - required: false
+        type: any
+      - required: false
+        type: bool
+  collectgarbage:
+    args:
+      - required: false
+        type:
+          - collect
+          - stop
+          - restart
+          - count
+          - step
+          - isrunning
+          - incremental
+          - generational
+      - required: false
+        type: number
+      - required: false
+        type: number
+      - required: false
+        type: number
+  rawlen:
+    args:
+      - type: any
+  coroutine.isyieldable:
+    args: []
+  package.searchers:
+    property: read-only
+  unpack:
+    removed: true
+  setfenv:
+    removed: true
+  getfenv:
+    removed: true
+  loadstring:
+    removed: true
+  module:
+    removed: true
+  math.pow:
+    removed: true
+  math.ldexp:
+    removed: true
+  math.frexp:
+    removed: true
+  math.cosh:
+    removed: true
+  math.sinh:
+    removed: true
+  math.tanh:
+    removed: true
+  math.log10:
+    removed: true
+  table.getn:
+    removed: true
+  table.maxn:
+    removed: true
+  table.setn:
+    removed: true
+  string.gfind:
+    removed: true
+  math.atan2:
+    removed: true
+  table.foreach:
+    removed: true
+  table.foreachi:
+    removed: true
+  package.loaders:
+    removed: true
+  newproxy:
+    removed: true
