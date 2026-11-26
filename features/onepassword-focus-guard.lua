@@ -90,7 +90,8 @@ function M.start()
     popupFilter = hs.window.filter.new(false):setAppFilter(ONEPASSWORD_NAME, { allowTitles = POPUP_TITLES })
     popupFilter:subscribe(hs.window.filter.windowDestroyed, arm)
 
-    mainWindowFilter = hs.window.filter.new(false):setAppFilter(ONEPASSWORD_NAME, { allowTitles = 1, rejectTitles = POPUP_TITLES })
+    mainWindowFilter =
+        hs.window.filter.new(false):setAppFilter(ONEPASSWORD_NAME, { allowTitles = 1, rejectTitles = POPUP_TITLES })
     mainWindowFilter:subscribe(hs.window.filter.windowFocused, function(win)
         intercept(win:application())
     end)

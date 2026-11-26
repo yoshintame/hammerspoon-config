@@ -11,7 +11,10 @@ local STACK_STAGGER = 0.15
 local keySwitcherRestart = nil
 
 local function kickstartKarabinerAgent()
-    process.run(bin.sh, { "-c", "exec /bin/launchctl kickstart -k gui/$(/usr/bin/id -u)/org.pqrs.service.agent.karabiner_console_user_server" })
+    process.run(bin.sh, {
+        "-c",
+        "exec /bin/launchctl kickstart -k gui/$(/usr/bin/id -u)/org.pqrs.service.agent.karabiner_console_user_server",
+    })
 end
 
 function M.kickstartKarabiner()
@@ -98,8 +101,10 @@ function M.toggleKeySwitcherLog()
             process.run(bin.defaults, args, {
                 onExit = function()
                     keySwitcherRestart = nil
-                    restartKeySwitcher(verbose and "keySwitcher: anonymized log"
-                        or "keySwitcher: VERBOSE log, typed text in plain sight")
+                    restartKeySwitcher(
+                        verbose and "keySwitcher: anonymized log"
+                            or "keySwitcher: VERBOSE log, typed text in plain sight"
+                    )
                 end,
             })
         end,

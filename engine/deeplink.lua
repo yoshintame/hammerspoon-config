@@ -1,7 +1,9 @@
 local M = {}
 
 local function encode(s)
-    return (s:gsub("[^%w%-%._~]", function(c) return string.format("%%%02X", c:byte()) end))
+    return (s:gsub("[^%w%-%._~]", function(c)
+        return string.format("%%%02X", c:byte())
+    end))
 end
 
 function M.raycast(path, params)

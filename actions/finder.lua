@@ -29,7 +29,10 @@ function M.copySelectedPath()
     local ok, paths, details = hs.osascript.applescript(SCRIPT)
     if not ok then
         if details and details.OSAScriptErrorNumberKey == NOT_AUTHORIZED then
-            notify("No access to Finder", "System Settings → Privacy & Security → Automation → Hammerspoon → Finder")
+            notify(
+                "No access to Finder",
+                "System Settings → Privacy & Security → Automation → Hammerspoon → Finder"
+            )
         else
             notify("Path not copied", tostring(details and details.OSAScriptErrorBriefMessageKey))
         end

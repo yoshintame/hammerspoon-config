@@ -15,7 +15,9 @@ end
 
 local function runScript(args, onDone)
     local full = { config.scriptsDir .. "/" .. config.script }
-    for _, a in ipairs(args) do table.insert(full, a) end
+    for _, a in ipairs(args) do
+        table.insert(full, a)
+    end
     process.run(bin.bun, full, { cwd = config.scriptsDir, onExit = onDone })
 end
 

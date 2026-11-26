@@ -18,9 +18,7 @@ local windowFilter = nil
 
 local function sendModeSignal(mode)
     local app = hs.application.find("com.raycast.macos")
-    if app then
-        hs.eventtap.keyStroke({ "ctrl", "shift" }, mode == "nav" and "[" or "]", nil, app)
-    end
+    if app then hs.eventtap.keyStroke({ "ctrl", "shift" }, mode == "nav" and "[" or "]", nil, app) end
 end
 
 local function enterNavMode()
@@ -35,9 +33,7 @@ local function exitNavMode(reason)
     if not isNavMode then return end
     modal:exit()
     isNavMode = false
-    if reason ~= "silent" then
-        sendModeSignal("search")
-    end
+    if reason ~= "silent" then sendModeSignal("search") end
 end
 
 local function forceDeactivate()
@@ -108,14 +104,10 @@ function M.start(settings)
     appWatcher = hs.application.watcher.new(function(_, eventType, app)
         if eventType == hs.application.watcher.activated then
             local bundle = app and app:bundleID() or "nil"
-            if bundle ~= "com.raycast.macos" then
-                forceDeactivate()
-            end
+            if bundle ~= "com.raycast.macos" then forceDeactivate() end
         elseif eventType == hs.application.watcher.deactivated then
             local bundle = app and app:bundleID() or "nil"
-            if bundle == "com.raycast.macos" then
-                forceDeactivate()
-            end
+            if bundle == "com.raycast.macos" then forceDeactivate() end
         end
     end)
     appWatcher:start()

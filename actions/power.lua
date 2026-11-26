@@ -4,7 +4,9 @@ local process = require("engine.process")
 local M = {}
 
 local function systemEvents(command)
-    return function() hs.osascript.applescript('tell application "System Events" to ' .. command) end
+    return function()
+        hs.osascript.applescript('tell application "System Events" to ' .. command)
+    end
 end
 
 local function asAdmin(shellCommand)

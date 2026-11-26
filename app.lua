@@ -16,11 +16,15 @@ local function run(name, fn)
 end
 
 local enabled = {}
-for name in pairs(features) do enabled[#enabled + 1] = name end
+for name in pairs(features) do
+    enabled[#enabled + 1] = name
+end
 table.sort(enabled)
 
 for _, name in ipairs(enabled) do
-    run("features." .. name, function() require("features." .. name).start(features[name]) end)
+    run("features." .. name, function()
+        require("features." .. name).start(features[name])
+    end)
 end
 
 run("binds", function()
@@ -28,8 +32,12 @@ run("binds", function()
     leader.start(leaderConfig)
     local direct = require("user.direct")
     local rows = apps.launcher(direct.launcher)
-    for _, row in ipairs(direct.binds) do rows[#rows + 1] = row end
-    for _, row in ipairs(bind.fromChords(direct.proxy)) do rows[#rows + 1] = row end
+    for _, row in ipairs(direct.binds) do
+        rows[#rows + 1] = row
+    end
+    for _, row in ipairs(bind.fromChords(direct.proxy)) do
+        rows[#rows + 1] = row
+    end
     bind.direct(rows, { leaderConfig.trigger })
 end)
 

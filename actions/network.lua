@@ -50,7 +50,9 @@ local function poll(probe, timeout, done)
     timer.waitUntil(function()
         value = probe()
         return value ~= nil or hs.timer.secondsSinceEpoch() > deadline
-    end, function() done(value) end, POLL)
+    end, function()
+        done(value)
+    end, POLL)
 end
 
 local function controlCenter(app, extra)
@@ -96,17 +98,31 @@ end
 
 local function join(panel, ssid, finish)
     if not panel.isOpen() then panel.press() end
-    poll(function() return panel.find(WIFI_TILE) end, STAGE_TIMEOUT, function(tile)
-        if not tile then return finish(false, "⚠️ Control Center did not open") end
-        if not performNamed(tile, DETAILS_ACTION) then return finish(false, "⚠️ Wi‑Fi details action not found") end
+    poll(
+        function()
+            return panel.find(WIFI_TILE)
+        end,
+        STAGE_TIMEOUT,
+        function(tile)
+            if not tile then return finish(false, "⚠️ Control Center did not open") end
+            if not performNamed(tile, DETAILS_ACTION) then
+                return finish(false, "⚠️ Wi‑Fi details action not found")
+            end
 
-        poll(function() return panel.find(NETWORK_PREFIX .. ssid) end, STAGE_TIMEOUT, function(network)
-            if not network then return finish(true, "⚠️ " .. ssid .. " not found in Wi‑Fi list") end
-            if network:attributeValue("AXValue") == 1 then return finish(true, "📶 Already on " .. ssid) end
-            network:performAction("AXPress")
-            finish(true, "📶 Joining " .. ssid .. "…")
-        end)
-    end)
+            poll(
+                function()
+                    return panel.find(NETWORK_PREFIX .. ssid)
+                end,
+                STAGE_TIMEOUT,
+                function(network)
+                    if not network then return finish(true, "⚠️ " .. ssid .. " not found in Wi‑Fi list") end
+                    if network:attributeValue("AXValue") == 1 then return finish(true, "📶 Already on " .. ssid) end
+                    network:performAction("AXPress")
+                    finish(true, "📶 Joining " .. ssid .. "…")
+                end
+            )
+        end
+    )
 end
 
 function M.joinHotspot(ssid)
@@ -132,7 +148,9 @@ function M.joinHotspot(ssid)
         local panel = controlCenter(app, extra)
         local ok, err = pcall(join, panel, ssid, function(leavingDetails, message)
             hs.alert.show(message)
-            panel.close(leavingDetails, function() busySince = nil end)
+            panel.close(leavingDetails, function()
+                busySince = nil
+            end)
         end)
         if not ok then
             busySince = nil

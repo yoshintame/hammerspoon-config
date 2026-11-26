@@ -14,9 +14,7 @@ local function idOf(shift, code)
 end
 
 local function parse(key)
-    if #key == 1 and key:match("%u") then
-        return true, key:lower()
-    end
+    if #key == 1 and key:match("%u") then return true, key:lower() end
     return false, key
 end
 
@@ -134,7 +132,9 @@ function M.start(cfg)
         for _, shift in ipairs({ false, true }) do
             local id = idOf(shift, code)
             if not reserved[id] then
-                modal:bind(shift and { "shift" } or {}, code, function() press(id) end)
+                modal:bind(shift and { "shift" } or {}, code, function()
+                    press(id)
+                end)
             end
         end
     end
@@ -151,7 +151,11 @@ function M.start(cfg)
     end
 
     _trigger = hs.hotkey.bind({}, triggerCode, function()
-        if current then M.close() else M.open() end
+        if current then
+            M.close()
+        else
+            M.open()
+        end
     end)
 
     return M

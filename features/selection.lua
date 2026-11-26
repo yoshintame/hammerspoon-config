@@ -76,7 +76,9 @@ local function exclusive(start)
         local now = hs.timer.secondsSinceEpoch()
         if busySince and now - busySince < BUSY_TIMEOUT then return end
         busySince = now
-        local function release() busySince = nil end
+        local function release()
+            busySince = nil
+        end
         local ok, err = pcall(start, release)
         if not ok then
             release()

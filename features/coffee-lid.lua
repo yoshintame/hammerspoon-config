@@ -19,9 +19,7 @@ end
 local function formatClock(seconds)
     local hours = seconds // 3600
     local minutes = seconds % 3600 // 60
-    if hours > 0 then
-        return string.format("%d:%02d:%02d", hours, minutes, seconds % 60)
-    end
+    if hours > 0 then return string.format("%d:%02d:%02d", hours, minutes, seconds % 60) end
     return string.format("%d:%02d", minutes, seconds % 60)
 end
 
@@ -53,7 +51,12 @@ local function updateIndicator(session)
         seedIndicatorPosition()
         indicator = hs.menubar.new(true, INDICATOR)
         indicator:setMenu({
-            { title = "Stop", fn = function() spoon.Coffee:endSession() end },
+            {
+                title = "Stop",
+                fn = function()
+                    spoon.Coffee:endSession()
+                end,
+            },
         })
     end
     indicator:setTitle(indicatorTitle())
@@ -72,10 +75,12 @@ local function setSleepDisabled(disabled)
         onExit = function(code, _, stderr)
             if code ~= 0 then
                 applied = nil
-                hs.notify.new({
-                    title = "Coffee",
-                    informativeText = "pmset disablesleep failed: " .. stderr,
-                }):send()
+                hs.notify
+                    .new({
+                        title = "Coffee",
+                        informativeText = "pmset disablesleep failed: " .. stderr,
+                    })
+                    :send()
             end
         end,
     })
@@ -106,9 +111,7 @@ end
 
 function M.start(settings)
     config = settings
-    if hs.settings.get(SETTINGS_KEY) == nil then
-        hs.settings.set(SETTINGS_KEY, { endOnLowBattery = true })
-    end
+    if hs.settings.get(SETTINGS_KEY) == nil then hs.settings.set(SETTINGS_KEY, { endOnLowBattery = true }) end
 
     hs.loadSpoon("Coffee")
     spoon.Coffee.lowBatteryThreshold = config.lowBatteryPercent
@@ -125,8 +128,13 @@ function M.start(settings)
 end
 
 function M.stop()
-    process.detach("/bin/sleep 5; /usr/bin/pgrep -x Hammerspoon >/dev/null || "
-        .. bin.sudo .. " -n " .. bin.pmset .. " -a disablesleep 0")
+    process.detach(
+        "/bin/sleep 5; /usr/bin/pgrep -x Hammerspoon >/dev/null || "
+            .. bin.sudo
+            .. " -n "
+            .. bin.pmset
+            .. " -a disablesleep 0"
+    )
 end
 
 return M

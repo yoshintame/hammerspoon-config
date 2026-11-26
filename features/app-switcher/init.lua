@@ -30,7 +30,9 @@ local function regularApps()
     for _, win in ipairs(focusFilter:getWindows(hs.window.filter.sortByFocusedLast)) do
         add(win:application())
     end
-    for _, app in ipairs(hs.application.runningApplications()) do add(app) end
+    for _, app in ipairs(hs.application.runningApplications()) do
+        add(app)
+    end
     return list
 end
 
@@ -65,7 +67,9 @@ end
 
 local function close()
     if not session then return end
-    for _, pending in pairs(session.timers) do timer.cancel(pending) end
+    for _, pending in pairs(session.timers) do
+        timer.cancel(pending)
+    end
     stopCapture()
     session.canvas:delete()
     keysModal:exit()
@@ -172,7 +176,11 @@ end
 local function onMouse(_, message, id)
     local target = session and session.targets[id]
     if not target or (message ~= "mouseEnter" and message ~= "mouseMove") or not mouseMoved() then return end
-    if target.kind == "window" then selectWindow(target.index) else selectApp(target.index) end
+    if target.kind == "window" then
+        selectWindow(target.index)
+    else
+        selectApp(target.index)
+    end
     touch()
 end
 
@@ -252,7 +260,9 @@ end
 local function step(kind)
     if session then
         local tap = tapMoves[session.mode][kind]
-        return interact(function() tap.move(tap.delta) end)
+        return interact(function()
+            tap.move(tap.delta)
+        end)
     end
     if lateTap() then return end
     local apps = regularApps()
@@ -295,8 +305,12 @@ local function windowsChanged(win, _, event)
     draw()
 end
 
-function M.app() step("app") end
-function M.window() step("window") end
+function M.app()
+    step("app")
+end
+function M.window()
+    step("window")
+end
 
 function M.whileOpen(fn)
     return function(...)
@@ -327,10 +341,30 @@ local actions = {
     cancel = { press = close },
     quit = { press = quitApp },
     close = { press = closeWindow },
-    left = { press = function() moveApp(-1) end, repeats = true },
-    right = { press = function() moveApp(1) end, repeats = true },
-    up = { press = function() moveWindow(-1) end, repeats = true },
-    down = { press = function() moveWindow(1) end, repeats = true },
+    left = {
+        press = function()
+            moveApp(-1)
+        end,
+        repeats = true,
+    },
+    right = {
+        press = function()
+            moveApp(1)
+        end,
+        repeats = true,
+    },
+    up = {
+        press = function()
+            moveWindow(-1)
+        end,
+        repeats = true,
+    },
+    down = {
+        press = function()
+            moveWindow(1)
+        end,
+        repeats = true,
+    },
 }
 
 local function bindKeys()

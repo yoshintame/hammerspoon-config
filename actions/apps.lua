@@ -51,7 +51,9 @@ function M.killAndReopen(bundleID)
 end
 
 function M.restart(bundleID)
-    return function() M.killAndReopen(bundleID) end
+    return function()
+        M.killAndReopen(bundleID)
+    end
 end
 
 function M.killFront()
@@ -74,9 +76,12 @@ function M.switchWindows()
     local app = hs.application.frontmostApplication()
     local bundleID = app and app:bundleID()
     if not bundleID then return end
-    process.open(deeplink.raycast("extensions/yoshintame/raycast-app-switcher/app-windows-by-id", {
-        arguments = { appIdentifier = bundleID },
-    }), { background = true })
+    process.open(
+        deeplink.raycast("extensions/yoshintame/raycast-app-switcher/app-windows-by-id", {
+            arguments = { appIdentifier = bundleID },
+        }),
+        { background = true }
+    )
 end
 
 return M

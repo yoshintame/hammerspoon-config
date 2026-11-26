@@ -9,7 +9,9 @@ end
 function M.value(key, build)
     local value = values[key]
     if value then return build(value) end
-    return function() hs.alert.show("No value for " .. key .. ": private.lua is not rendered") end
+    return function()
+        hs.alert.show("No value for " .. key .. ": private.lua is not rendered")
+    end
 end
 
 return M

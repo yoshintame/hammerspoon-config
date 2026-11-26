@@ -8,7 +8,9 @@ local watcher = nil
 
 local function identify(mods, key)
     local list = {}
-    for mod in mods:gmatch("%S+") do list[#list + 1] = mod:lower() end
+    for mod in mods:gmatch("%S+") do
+        list[#list + 1] = mod:lower()
+    end
     table.sort(list)
     return table.concat(list, "+") .. "+" .. key:lower(), list
 end
@@ -68,7 +70,8 @@ end
 function M.direct(rows, reserved)
     for _, row in ipairs(validate(rows, reserved)) do
         if row.app then
-            scoped[#scoped + 1] = { app = row.app, hotkey = hs.hotkey.new(row.mods, row.code, row.action, nil, row.onRepeat) }
+            scoped[#scoped + 1] =
+                { app = row.app, hotkey = hs.hotkey.new(row.mods, row.code, row.action, nil, row.onRepeat) }
         else
             hs.hotkey.bind(row.mods, row.code, row.action, nil, row.onRepeat)
         end

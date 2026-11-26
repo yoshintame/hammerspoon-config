@@ -10,7 +10,12 @@ local function iconFor(app)
 end
 
 local function grow(c, f)
-    return { x = f.x - c.highlightInset, y = f.y - c.highlightInset, w = f.w + c.highlightInset * 2, h = f.h + c.highlightInset * 2 }
+    return {
+        x = f.x - c.highlightInset,
+        y = f.y - c.highlightInset,
+        w = f.w + c.highlightInset * 2,
+        h = f.h + c.highlightInset * 2,
+    }
 end
 
 local function text(c, value, frame, size)
@@ -95,7 +100,8 @@ local function renderApps(canvas, s, c)
         end
     end
     local app = s.apps[s.appIndex]
-    elements[#elements + 1] = text(c, app:name() or "", { x = inset, y = labelY, w = content, h = c.labelHeight }, c.textSize)
+    elements[#elements + 1] =
+        text(c, app:name() or "", { x = inset, y = labelY, w = content, h = c.labelHeight }, c.textSize)
     canvas:replaceElements(elements)
     return targets
 end

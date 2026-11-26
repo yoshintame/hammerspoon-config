@@ -6,7 +6,9 @@ local LINE_SPACES = { ["\t"] = true, ["\n"] = true, ["\r"] = true }
 local function set(...)
     local result = {}
     for _, list in ipairs({ ... }) do
-        for _, item in ipairs(list) do result[item] = true end
+        for _, item in ipairs(list) do
+            result[item] = true
+        end
     end
     return result
 end
@@ -25,11 +27,18 @@ local function script(char)
 end
 
 local function lower(word)
-    return (word
-        :gsub("[A-Z]", function(c) return string.char(c:byte() + 32) end)
-        :gsub("\208\129", "\209\145")
-        :gsub("\208([\144-\159])", function(c) return "\208" .. string.char(c:byte() + 32) end)
-        :gsub("\208([\160-\175])", function(c) return "\209" .. string.char(c:byte() - 32) end))
+    return (
+        word:gsub("[A-Z]", function(c)
+            return string.char(c:byte() + 32)
+        end)
+            :gsub("\208\129", "\209\145")
+            :gsub("\208([\144-\159])", function(c)
+                return "\208" .. string.char(c:byte() + 32)
+            end)
+            :gsub("\208([\160-\175])", function(c)
+                return "\209" .. string.char(c:byte() - 32)
+            end)
+    )
 end
 
 local function startsWithAny(word, prefixes)
@@ -139,12 +148,8 @@ function M.new(rules)
             pieces[#pieces + 1] = tokens[j + 2].raw
             j = j + 2
         end
-        if #pieces == 1 and #pieces[1] >= digits.min and #pieces[1] <= digits.max then
-            return pieces[1], j
-        end
-        if #pieces == 2 and #pieces[1] == 3 and #pieces[2] == 3 then
-            return pieces[1] .. pieces[2], j
-        end
+        if #pieces == 1 and #pieces[1] >= digits.min and #pieces[1] <= digits.max then return pieces[1], j end
+        if #pieces == 2 and #pieces[1] == 3 and #pieces[2] == 3 then return pieces[1] .. pieces[2], j end
         return nil, j
     end
 
@@ -155,9 +160,7 @@ function M.new(rules)
         if prev.kind ~= "punct" then return false end
         if glueBefore[prev.raw] then return true end
         local beforePrev = tokens[k - 2]
-        if prev.raw == "-" and beforePrev and beforePrev.kind == "word" then
-            return #beforePrev.raw > 1
-        end
+        if prev.raw == "-" and beforePrev and beforePrev.kind == "word" then return #beforePrev.raw > 1 end
         return (prev.raw == "." or prev.raw == ",") and beforePrev ~= nil and beforePrev.kind == "num"
     end
 
@@ -196,10 +199,12 @@ function M.new(rules)
         while k <= #tokens do
             if tokens[k].kind == "num" then
                 local candidate, j = digitGroup(tokens, k)
-                if candidate
+                if
+                    candidate
                     and not attachedBefore(tokens, k)
                     and not attachedAfter(tokens, j)
-                    and not followedByUnit(tokens, j) then
+                    and not followedByUnit(tokens, j)
+                then
                     if not fallback and #candidate == digits.fallback and not parenthesized(tokens, k, j) then
                         fallback = candidate
                     end

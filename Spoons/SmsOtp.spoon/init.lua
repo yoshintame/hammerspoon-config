@@ -38,7 +38,9 @@ function obj:query(sql)
     db:busy_timeout(self.busyTimeoutMs)
     local rows = {}
     local ok, failure = pcall(function()
-        for row in db:nrows(sql) do rows[#rows + 1] = row end
+        for row in db:nrows(sql) do
+            rows[#rows + 1] = row
+        end
     end)
     db:close()
     if not ok then return nil, failure end
@@ -46,9 +48,12 @@ function obj:query(sql)
 end
 
 function obj:initCursor()
-    local rows, err = self:query(string.format(
-        "SELECT COALESCE(MAX(ROWID), 0) AS id FROM message WHERE date < %d",
-        appleNanoseconds(self.startedAt)))
+    local rows, err = self:query(
+        string.format(
+            "SELECT COALESCE(MAX(ROWID), 0) AS id FROM message WHERE date < %d",
+            appleNanoseconds(self.startedAt)
+        )
+    )
     if not rows then
         self:warn("access", "No access to chat.db, grant Hammerspoon Full Disk Access (" .. tostring(err) .. ")")
         return false
@@ -72,16 +77,19 @@ end
 
 function obj:deliver(code, sender)
     self:copyConcealed(code)
-    hs.notify.new({
-        title = "Code " .. code .. " copied",
-        subTitle = sender,
-        withdrawAfter = 30,
-    }):send()
+    hs.notify
+        .new({
+            title = "Code " .. code .. " copied",
+            subTitle = sender,
+            withdrawAfter = 30,
+        })
+        :send()
 end
 
 function obj:scan()
     if not self.lastRowId and not self:initCursor() then return end
-    local rows, err = self:query(string.format([[
+    local rows, err = self:query(string.format(
+        [[
         SELECT m.ROWID AS id, m.date AS date, m.text AS text,
                m.attributedBody AS body, h.id AS sender
         FROM message m LEFT JOIN handle h ON h.ROWID = m.handle_id
@@ -89,7 +97,9 @@ function obj:scan()
           AND m.associated_message_type = 0 AND m.item_type = 0
           AND m.cache_roomnames IS NULL
         ORDER BY m.ROWID
-    ]], self.lastRowId))
+    ]],
+        self.lastRowId
+    ))
     if not rows then
         self:warn("read", "Cannot read chat.db: " .. tostring(err))
         return
@@ -112,7 +122,9 @@ function obj:start()
     self.lastRowId = nil
     self:initCursor()
     if self.poller then self.poller:stop() end
-    self.poller = hs.timer.doEvery(self.pollInterval, function() self:scan() end)
+    self.poller = hs.timer.doEvery(self.pollInterval, function()
+        self:scan()
+    end)
     return self
 end
 

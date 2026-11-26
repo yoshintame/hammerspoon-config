@@ -55,7 +55,9 @@ function M.refresh(entries, settings, onUpdate)
         pending = timer.after(0, captureNext)
     end
     pending = timer.after(0, captureNext)
-    return function() timer.cancel(pending) end
+    return function()
+        timer.cancel(pending)
+    end
 end
 
 return M

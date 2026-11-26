@@ -27,13 +27,9 @@ end
 local function snapshot()
     if isPrivate() then return nil end
     local img = hs.pasteboard.readImage()
-    if img then
-        return { kind = "image", data = img }
-    end
+    if img then return { kind = "image", data = img } end
     local str = hs.pasteboard.readString()
-    if str and str ~= "" then
-        return { kind = "text", data = str }
-    end
+    if str and str ~= "" then return { kind = "text", data = str } end
     return nil
 end
 
@@ -62,7 +58,9 @@ local function pasteIndex(n)
 end
 
 function M.pasteAt(n)
-    return function() pasteIndex(n) end
+    return function()
+        pasteIndex(n)
+    end
 end
 
 function M.pasteTransformed(transform)
