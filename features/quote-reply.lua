@@ -13,33 +13,45 @@ local TEXT_ROLES = {
 
 local config = nil
 
+local function debug(label, value)
+    if config.debug then print(("quote-reply: %s %q"):format(label, tostring(value))) end
+end
+
 local function press(keystroke)
     local mods, key = chord.hotkey(keystroke)
     hs.eventtap.keyStroke(mods, key, 0)
 end
 
 local function inputValue(app)
-    local ok, value = pcall(function()
+    local ok, value, placeholder = pcall(function()
         local element = hs.axuielement.applicationElement(app):attributeValue("AXFocusedUIElement")
         if not element or not TEXT_ROLES[element:attributeValue("AXRole")] then return nil end
-        return element:attributeValue("AXValue")
+        return element:attributeValue("AXValue"), element:attributeValue("AXPlaceholderValue")
     end)
-    if ok and type(value) == "string" then return value end
-    return nil
+    if not ok or type(value) ~= "string" then return nil end
+    if value == placeholder then return "" end
+    return value
 end
 
 local function separator(value)
     if value == nil then return "\n" end
-    if value == "" or value:sub(-1) == "\n" then return "" end
-    return "\n"
+    local normalized = input.normalize(value)
+    if not normalized:match("%S") or normalized:sub(-2) == "\n\n" then return "" end
+    if normalized:sub(-1) == "\n" then return "\n" end
+    return "\n\n"
 end
 
 local function quoteInto(app, focus)
     return selection.withCopied(function(text, release)
+        debug("copied", text)
         press(focus)
         timer.after(config.focusSettleSeconds, function()
             press(config.keys.textEnd)
-            clipboard.pasteText(separator(inputValue(app)) .. input.fence(text), release)
+            local value = inputValue(app)
+            debug("input", value)
+            local payload = separator(value) .. input.quote(text)
+            debug("payload", payload)
+            clipboard.pasteText(payload, release)
         end)
     end, config.tapCopyTimeout)
 end
