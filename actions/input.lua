@@ -14,6 +14,16 @@ function M.codeBlock(text)
     return "```\n" .. text .. newline .. "```"
 end
 
+function M.fence(text)
+    local body = text:gsub("\r\n?", "\n"):gsub("^%s*\n", ""):gsub("%s+$", "")
+    local longest = 2
+    for run in body:gmatch("`+") do
+        longest = math.max(longest, #run)
+    end
+    local fence = ("`"):rep(longest + 1)
+    return fence .. "\n" .. body .. "\n" .. fence
+end
+
 function M.text(s)
     return function()
         local out = s

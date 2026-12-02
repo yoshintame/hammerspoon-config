@@ -7,6 +7,7 @@ local M = {}
 local COPY_POLL = 0.02
 local COPY_TIMEOUT = 0.5
 local SELECT_ALL_SETTLE = 0.05
+local POINTER_SELECT_SETTLE = 0.05
 local BUSY_TIMEOUT = 2
 
 local TEXT_ROLES = {
@@ -39,7 +40,7 @@ local function restore(saved)
     end
 end
 
-local function copySelection(done)
+local function copySelection(done, timeout)
     local before = hs.pasteboard.changeCount()
     local saved = hs.pasteboard.readAllData()
     clipboard.suspend()
@@ -48,7 +49,7 @@ local function copySelection(done)
         return done(nil)
     end
 
-    local deadline = hs.timer.absoluteTime() + COPY_TIMEOUT * 1e9
+    local deadline = hs.timer.absoluteTime() + (timeout or COPY_TIMEOUT) * 1e9
     timer.waitUntil(function()
         return hs.pasteboard.changeCount() ~= before or hs.timer.absoluteTime() > deadline
     end, function()
@@ -69,6 +70,18 @@ end
 local function selectAll(done)
     command("a")
     timer.after(SELECT_ALL_SETTLE, done)
+end
+
+local function selectAtPointer(done)
+    local point = hs.mouse.absolutePosition()
+    local types = hs.eventtap.event.types
+    local clickState = hs.eventtap.event.properties.mouseEventClickState
+    for clicks = 1, 3 do
+        for _, kind in ipairs({ types.leftMouseDown, types.leftMouseUp }) do
+            hs.eventtap.event.newMouseEvent(kind, point):setProperty(clickState, clicks):post()
+        end
+    end
+    timer.after(POINTER_SELECT_SETTLE, done)
 end
 
 local function exclusive(start)
@@ -101,6 +114,21 @@ function M.withText(fn)
                 end)
             end)
         end)
+    end)
+end
+
+function M.withCopied(fn, firstTimeout)
+    return exclusive(function(release)
+        local function deliver(text)
+            if text and text:match("%S") then return fn(text, release) end
+            release()
+        end
+        copySelection(function(text)
+            if text and text:match("%S") then return fn(text, release) end
+            selectAtPointer(function()
+                copySelection(deliver)
+            end)
+        end, firstTimeout)
     end)
 end
 

@@ -68,17 +68,22 @@ function M.pasteTransformed(transform)
         if restoring then return end
         local text = hs.pasteboard.readString()
         if not text or text == "" then return end
-        local saved = hs.pasteboard.readAllData()
-        M.suspend()
-        restoring = true
-        hs.pasteboard.setContents(transform(text))
-        pcall(hs.eventtap.keyStroke, { "cmd" }, keycodes.US_ANSI.v, 0)
-        timer.after(RESTORE_DELAY, function()
-            hs.pasteboard.writeAllData(saved)
-            restoring = false
-            M.resume()
-        end)
+        M.pasteText(transform(text))
     end
+end
+
+function M.pasteText(text, done)
+    local saved = hs.pasteboard.readAllData()
+    M.suspend()
+    restoring = true
+    hs.pasteboard.setContents(text)
+    pcall(hs.eventtap.keyStroke, { "cmd" }, keycodes.US_ANSI.v, 0)
+    timer.after(RESTORE_DELAY, function()
+        hs.pasteboard.writeAllData(saved)
+        restoring = false
+        M.resume()
+        if done then done() end
+    end)
 end
 
 function M.suspend()

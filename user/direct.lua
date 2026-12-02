@@ -8,6 +8,7 @@ local clipboardQuick = require("features.clipboard-quick")
 local proxy = require("generated.proxy-bindings")
 local appSwitcher = require("features.app-switcher")
 local selection = require("features.selection")
+local quoteReply = require("features.quote-reply")
 
 local function cancellingQuickPick(fn)
     return function(...)
@@ -80,5 +81,6 @@ return {
         { proxy.text_polish,         appSwitcher.unlessActive(selection.withSelected(input.shortcut(proxy.polish))) },
         { proxy.text_translate,      appSwitcher.unlessActive(selection.withSelected(open.raycast("extensions/isfeng/easydict/easydict", { arguments = { queryText = "" } }))) },
         { proxy.text_search,         appSwitcher.unlessActive(selection.withText(open.search("https://www.google.com/search?udm=14&q=%s"))) },
+        { proxy.quote_to_input,      appSwitcher.unlessActive(quoteReply.trigger) },
     },
 }

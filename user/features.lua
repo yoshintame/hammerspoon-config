@@ -85,6 +85,17 @@ return {
         text = { white = 1, alpha = 0.9 },
     },
 
+    ["quote-reply"] = {
+        focusSettleSeconds = 0.1,
+        tapCopyTimeout = 0.15,
+        keys = {
+            textEnd = "cmd down",
+        },
+        focusInput = {
+            ["sh.paseo.desktop"] = "cmd l",
+        },
+    },
+
     ["onepassword-focus-guard"] = {},
     ["sms-otp"] = {},
 

@@ -38,5 +38,6 @@ M.text_fix = "cmd alt ctrl shift e"
 M.text_polish = "cmd alt ctrl shift u"
 M.text_translate = "cmd alt ctrl shift t"
 M.text_search = "cmd alt ctrl shift g"
+M.quote_to_input = "cmd alt ctrl shift i"
 
 return M
