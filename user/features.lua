@@ -88,6 +88,7 @@ return {
     ["quote-reply"] = {
         focusSettleSeconds = 0.1,
         tapCopyTimeout = 0.15,
+        debug = false,
         keys = {
             textEnd = "cmd down",
         },
