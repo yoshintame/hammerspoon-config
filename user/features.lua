@@ -86,14 +86,10 @@ return {
     },
 
     ["quote-reply"] = {
-        focusSettleSeconds = 0.1,
-        tapCopyTimeout = 0.15,
-        debug = false,
-        keys = {
-            textEnd = "cmd down",
-        },
-        focusInput = {
-            ["sh.paseo.desktop"] = "cmd l",
+        firstCopyTimeout = 0.15,
+        focusTimeout = 0.5,
+        apps = {
+            ["sh.paseo.desktop"] = { focus = "cmd l", textEnd = "cmd down" },
         },
     },
 
