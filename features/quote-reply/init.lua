@@ -1,6 +1,6 @@
 local chord = require("engine.chord")
 local clipboard = require("features.clipboard-history")
-local input = require("actions.input")
+local format = require("features.quote-reply.format")
 local selection = require("features.selection")
 local timer = require("engine.timer")
 
@@ -33,23 +33,17 @@ local function inputValue(app)
     return value
 end
 
-local function separator(value)
-    if value == nil then return "\n" end
-    local normalized = input.normalize(value)
-    if not normalized:match("%S") or normalized:sub(-2) == "\n\n" then return "" end
-    if normalized:sub(-1) == "\n" then return "\n" end
-    return "\n\n"
-end
-
 local function quoteInto(app, focus)
     return selection.withCopied(function(text, release)
         debug("copied", text)
+        local quoted = format.quote(text)
+        if not quoted then return release() end
         press(focus)
         timer.after(config.focusSettleSeconds, function()
             press(config.keys.textEnd)
             local value = inputValue(app)
             debug("input", value)
-            local payload = separator(value) .. input.quote(text)
+            local payload = format.separator(value) .. quoted
             debug("payload", payload)
             clipboard.pasteText(payload, release)
         end)

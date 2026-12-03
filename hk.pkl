@@ -15,7 +15,6 @@ steps {
   ["selene"] = builtins.selene
   ["test"] {
     glob = List("**")
-    dir = "Spoons/SmsOtp.spoon"
-    check = "busted"
+    check = "busted && busted -C Spoons/SmsOtp.spoon"
   }
 }

@@ -20,12 +20,13 @@ Do not write `MJConfigFile` with `defaults` and do not copy worktree files into 
 - `actions/` — named actions used by the binds: apps, windows, input, open, finder, network, power, maintenance.
 - `features/` — self-contained modules with `start(config)`, enabled from `user/features.lua`.
 - `user/` — user settings: which features run, the leader tree and direct hotkeys.
+- `spec/` — busted specs for the pure modules of the config (`.busted` sets the module path to the repo root).
 - `Spoons/SmsOtp.spoon/` — local spoon with a busted suite in `spec/`.
 - `generated/proxy-bindings.lua` — codegen from `~/.dotfiles/modules/shared/proxy-bindings.yaml` (`mise run dot:proxy-bindings` in dotfiles); do not edit.
 
 ## Checks
 
-- `hk check --all --slow` runs everything CI runs: `luac -p`, stylua, selene, the busted suite (step `test`), secrets, whitespace and workflow lint. `hk fix --all` applies stylua.
+- `hk check --all --slow` runs everything CI runs: `luac -p`, stylua, selene, the busted suites of `spec/` and the spoon (step `test`), secrets, whitespace and workflow lint. `hk fix --all` applies stylua.
 - Tests alone: `hk check --all -S test`.
 - Tools come from `mise install`. busted and dkjson (the spec reads `rules.json` with it) are installed by luarocks into the mise Lua prefix in the Lua postinstall, which runs only when Lua is installed: after changing their versions in `mise.toml` run `mise install -f lua`. Renovate does not see the versions in the postinstall, so they are bumped by hand.
 
