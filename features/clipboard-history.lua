@@ -3,6 +3,8 @@ local timer = require("engine.timer")
 
 local M = {}
 
+local log = hs.logger.new("clipboard", "warning")
+
 local POLL = 0.2
 local RESTORE_DELAY = 0.3
 
@@ -10,7 +12,7 @@ local config = nil
 local history = {}
 local lastChange = nil
 local watcher = nil
-local restoring = false
+local lease = nil
 
 local PRIVATE_TYPES = {
     ["org.nspasteboard.ConcealedType"] = true,
@@ -63,36 +65,63 @@ function M.pasteAt(n)
     end
 end
 
-function M.pasteTransformed(transform)
-    return function()
-        if restoring then return end
-        local text = hs.pasteboard.readString()
-        if not text or text == "" then return end
-        M.pasteText(transform(text))
-    end
-end
-
-function M.pasteText(text, done)
-    local saved = hs.pasteboard.readAllData()
-    M.suspend()
-    restoring = true
-    hs.pasteboard.setContents(text)
-    pcall(hs.eventtap.keyStroke, { "cmd" }, keycodes.US_ANSI.v, 0)
-    timer.after(RESTORE_DELAY, function()
-        hs.pasteboard.writeAllData(saved)
-        restoring = false
-        M.resume()
-        if done then done() end
-    end)
-end
-
-function M.suspend()
+local function suspend()
     if watcher then watcher:stop() end
 end
 
-function M.resume()
+local function resume()
     lastChange = hs.pasteboard.changeCount()
     if watcher then watcher:start() end
+end
+
+local function restore(saved)
+    if next(saved) then
+        hs.pasteboard.writeAllData(saved)
+    else
+        hs.pasteboard.clearContents()
+    end
+end
+
+function M.borrow()
+    if lease then return nil end
+    local saved, count = hs.pasteboard.readAllData() or {}, hs.pasteboard.changeCount()
+    suspend()
+    local borrowed = {}
+    lease = borrowed
+
+    function borrowed.paste(text, done)
+        hs.pasteboard.setContents(text)
+        pcall(hs.eventtap.keyStroke, { "cmd" }, keycodes.US_ANSI.v, 0)
+        timer.after(RESTORE_DELAY, done)
+    end
+
+    function borrowed.giveBack()
+        if lease ~= borrowed then return end
+        lease = nil
+        if hs.pasteboard.changeCount() ~= count then
+            local ok, err = pcall(restore, saved)
+            if not ok then log.e(err) end
+        end
+        resume()
+    end
+
+    return borrowed
+end
+
+function M.pasteTransformed(transform)
+    return function()
+        local borrowed = M.borrow()
+        if not borrowed then return end
+        local ok, err = xpcall(function()
+            local text = hs.pasteboard.readString()
+            if not text or text == "" then return borrowed.giveBack() end
+            borrowed.paste(transform(text), borrowed.giveBack)
+        end, debug.traceback)
+        if not ok then
+            log.e(err)
+            borrowed.giveBack()
+        end
+    end
 end
 
 function M.start(settings)
