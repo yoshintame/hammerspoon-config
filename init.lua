@@ -1,6 +1,8 @@
 ipc = require("hs.ipc")
 ipc.cliInstall()
 
+hs.autoLaunch(false)
+
 hs.keycodes.log.setLogLevel("error")
 hs.hotkey.setLogLevel("warning")
 
