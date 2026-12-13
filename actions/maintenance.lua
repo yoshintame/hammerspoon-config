@@ -13,7 +13,7 @@ local keySwitcherRestart = nil
 local function kickstartKarabinerAgent()
     process.run(bin.sh, {
         "-c",
-        "exec /bin/launchctl kickstart -k gui/$(/usr/bin/id -u)/org.pqrs.service.agent.karabiner_console_user_server",
+        "exec /bin/launchctl kickstart -k gui/$(/usr/bin/id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server-v3",
     })
 end
 
